@@ -1,0 +1,26 @@
+[
+  {
+    "id": "tree_small_02",
+    "atlas": "tree_small_02.webp",
+    "atlasLow": "tree_small_02_low.webp",
+    "cols": 4,
+    "rows": 2,
+    "worldHeight": 4.56
+  },
+  {
+    "id": "island_tree_01",
+    "atlas": "island_tree_01.webp",
+    "atlasLow": "island_tree_01_low.webp",
+    "cols": 4,
+    "rows": 2,
+    "worldHeight": 5.03
+  },
+  {
+    "id": "fir_tree_01",
+    "atlas": "fir_tree_01.webp",
+    "atlasLow": "fir_tree_01_low.webp",
+    "cols": 4,
+    "rows": 2,
+    "worldHeight": 18.94
+  }
+]

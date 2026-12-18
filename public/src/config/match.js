@@ -1,0 +1,65 @@
+export const MATCH_INFO = {
+  venue: 'Matchday Arena',
+  homeClub: 'AMS United',
+  awayClub: 'Maas City FC',
+  competition: 'Matchday 12',
+  dateLabel: 'Sat 23 May · 20:00',
+  subtitle: 'AMS United vs Maas City FC · Matchday 12 · Sat 23 May · 20:00',
+};
+
+export const STANDS = [
+  {
+    id: 'north',
+    name: 'North Stand',
+    shortCode: 'N',
+    angleCenter: -Math.PI / 2,
+    sectorStart: 0,
+    sectorCount: 8,
+    gates: ['N1', 'N2', 'N3', 'N4'],
+    baseLowerPrice: 55,
+    baseUpperPrice: 45,
+  },
+  {
+    id: 'west',
+    name: 'West Stand',
+    shortCode: 'W',
+    angleCenter: Math.PI,
+    sectorStart: 8,
+    sectorCount: 8,
+    gates: ['W1', 'W2', 'W3', 'W4'],
+    baseLowerPrice: 75,
+    baseUpperPrice: 45,
+  },
+  {
+    id: 'south',
+    name: 'South Stand',
+    shortCode: 'S',
+    angleCenter: Math.PI / 2,
+    sectorStart: 16,
+    sectorCount: 8,
+    gates: ['S1', 'S2', 'S3', 'S4'],
+    baseLowerPrice: 55,
+    baseUpperPrice: 45,
+  },
+  {
+    id: 'east',
+    name: 'East Stand',
+    shortCode: 'E',
+    angleCenter: 0,
+    sectorStart: 24,
+    sectorCount: 8,
+    gates: ['E1', 'E2', 'E3', 'E4'],
+    baseLowerPrice: 75,
+    baseUpperPrice: 45,
+  },
+];
+
+export const SKYBOX_OFFER = {
+  id: 'skybox-18',
+  name: 'Skybox 18',
+  tierLabel: 'Hospitality Suite',
+  rowLabel: 'Front row',
+  seatNumber: 6,
+  gate: 'VIP East',
+  price: 250,
+};

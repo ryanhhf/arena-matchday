@@ -1,0 +1,18 @@
+{
+  "name": "matchday-arena",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Matchday Arena: 3D Football Stadium Seat Picker",
+  "scripts": {
+    "start": "node server.js",
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/test-browser.mjs"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.49.0"
+  }
+}

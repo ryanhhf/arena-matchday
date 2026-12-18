@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <title>Matchday Arena · 3D Stadium Seat Picker</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "/vendor/three/build/three.module.js",
+      "three/addons/": "/vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Preloader (transform & opacity only) -->
+  <div id="preloader" class="preloader" aria-label="Loading Matchday Arena">
+    <div class="preloader-stage">
+      <div class="preloader-glow"></div>
+      <div class="preloader-ball-bounce">
+        <div class="preloader-ball-spin">
+          <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+            <defs>
+              <radialGradient id="ballGrad" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="70%" stop-color="#e2e8f0" />
+                <stop offset="100%" stop-color="#94a3b8" />
+              </radialGradient>
+            </defs>
+            <circle cx="32" cy="32" r="30" fill="url(#ballGrad)" stroke="#0f172a" stroke-width="2" />
+            <polygon points="32,19 43,27 39,40 25,40 21,27" fill="#0f172a" />
+            <polygon points="32,2 40,9 32,15 24,9" fill="#0f172a" />
+            <polygon points="60,24 56,35 48,31 50,20" fill="#0f172a" />
+            <polygon points="4,24 14,20 16,31 8,35" fill="#0f172a" />
+            <polygon points="15,57 12,46 23,44 26,54" fill="#0f172a" />
+            <polygon points="49,57 38,54 41,44 52,46" fill="#0f172a" />
+            <path d="M32 15 V19 M43 27 L48 31 M21 27 L16 31 M39 40 L41 44 M25 40 L23 44" stroke="#0f172a" stroke-width="2" />
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div class="preloader-title">Matchday Arena</div>
+    <div class="preloader-track">
+      <div id="preloader-fill" class="preloader-fill"></div>
+    </div>
+  </div>
+
+  <!-- 3D Viewport Layers -->
+  <div id="viewport" class="viewport">
+    <div id="css3d-layer" class="css3d-layer"></div>
+    <canvas id="webgl-canvas" class="webgl-canvas"></canvas>
+  </div>
+
+  <!-- HUD Overlay -->
+  <div id="hud" class="hud hidden">
+    <!-- Top Header -->
+    <div class="hud-top">
+      <div class="hud-top-left">
+        <div class="brand-card panel">
+          <div class="brand-emblem" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="28" height="28">
+              <circle cx="18" cy="18" r="16" fill="#ffffff" stroke="#dc2626" stroke-width="3.2" />
+              <circle cx="18" cy="18" r="10.5" fill="none" stroke="#0f172a" stroke-width="1.8" />
+              <polygon points="18,10.5 24.5,15.5 22,23 14,23 11.5,15.5" fill="#0f172a" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title">Matchday Arena</div>
+            <div class="brand-subtitle">AMS United vs Maas City FC · Matchday 12 · Sat 23 May · 20:00</div>
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button id="btn-back" class="btn-back panel hidden" type="button" aria-label="Go back">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <nav id="breadcrumbs" class="breadcrumbs panel" aria-label="Breadcrumb"></nav>
+        </div>
+      </div>
+
+      <div class="hud-top-right">
+        <div class="screens-pill panel">
+          <span class="live-dot"></span>
+          <span class="screens-count">14 live screens</span>
+          <span class="screens-sub">Football shorts</span>
+        </div>
+        <div class="utility-controls">
+          <button id="btn-sound" class="btn-sound panel" type="button" aria-label="Toggle sound">
+            <svg id="icon-sound-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+            <svg id="icon-sound-on" class="hidden" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <span id="sound-label" class="sound-label">Sound off</span>
+          </button>
+          <button id="btn-refresh" class="btn-refresh panel" type="button" aria-label="Refresh experience" title="Reload from preloader">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+            <span class="refresh-label">Refresh</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Hover / Tap Chips -->
+    <div id="stand-chip" class="floating-chip panel hidden"></div>
+    <div id="block-chip" class="block-chip panel hidden">
+      <div class="block-chip-left">
+        <div id="bc-kicker" class="chip-kicker"></div>
+        <div id="bc-title" class="chip-title"></div>
+        <div id="bc-avail" class="chip-avail"></div>
+      </div>
+      <div class="block-chip-price">
+        <div class="chip-curr">EUR</div>
+        <div id="bc-price" class="chip-price-val"></div>
+      </div>
+    </div>
+    <div id="seat-tooltip" class="seat-tooltip hidden"></div>
+
+    <!-- View From Seat Top Summary Card -->
+    <div id="view-summary" class="view-summary panel hidden">
+      <div class="vs-left">
+        <div id="vs-kicker" class="vs-kicker"></div>
+        <div class="vs-title">Your view</div>
+        <div id="vs-stand" class="vs-stand"></div>
+      </div>
+      <div class="vs-right">
+        <div class="chip-curr">EUR</div>
+        <div id="vs-price" class="vs-price-val"></div>
+      </div>
+    </div>
+
+    <!-- Ticket Card (Seat Chosen) -->
+    <div id="ticket-card" class="ticket-card panel hidden">
+      <div class="ticket-preview">
+        <img id="ticket-thumb" alt="View from your chosen seat" />
+        <div class="preview-badge">
+          <span class="orange-dot"></span>
+          <span>Your view</span>
+        </div>
+      </div>
+      <div class="ticket-body">
+        <div id="tc-kicker" class="tc-kicker"></div>
+        <div id="tc-block" class="tc-block"></div>
+        <div class="tc-meta">
+          <div><span>ROW</span><strong id="tc-row"></strong></div>
+          <div><span>SEAT</span><strong id="tc-seat"></strong></div>
+          <div><span>GATE</span><strong id="tc-gate"></strong></div>
+        </div>
+        <div class="tc-actions">
+          <button id="btn-upgrade" class="btn-primary" type="button"></button>
+          <button id="btn-keep-seat" class="btn-link" type="button">Keep my seat</button>
+        </div>
+      </div>
+      <div class="ticket-stub">
+        <div class="stub-curr">EUR</div>
+        <div class="stub-barcode" aria-hidden="true"></div>
+        <div id="tc-price" class="stub-price"></div>
+      </div>
+    </div>
+
+    <!-- Skybox Upgrade Card -->
+    <div id="skybox-card" class="ticket-card skybox-card panel hidden">
+      <div class="ticket-preview">
+        <img id="skybox-thumb" alt="View from Skybox 18" />
+        <div class="preview-badge">
+          <span class="orange-dot"></span>
+          <span>Skybox 18 view</span>
+        </div>
+      </div>
+      <div class="ticket-body">
+        <div class="tc-kicker">EAST STAND · HOSPITALITY SUITE</div>
+        <div class="tc-block">Skybox 18</div>
+        <div class="tc-meta">
+          <div><span>ROW</span><strong>Front</strong></div>
+          <div><span>SEAT</span><strong>6</strong></div>
+          <div><span>GATE</span><strong>VIP East</strong></div>
+        </div>
+        <div class="tc-actions">
+          <button id="btn-skybox-view" class="btn-primary" type="button">See view from skybox</button>
+          <button id="btn-skybox-confirm" class="btn-secondary-inline" type="button">Confirm · €250</button>
+          <button id="btn-skybox-back" class="btn-link" type="button">Back to my seat</button>
+        </div>
+      </div>
+      <div class="ticket-stub">
+        <div class="stub-curr">EUR</div>
+        <div class="stub-barcode" aria-hidden="true"></div>
+        <div class="stub-price">250</div>
+      </div>
+    </div>
+
+    <!-- View Mode Bottom Actions -->
+    <div id="view-actions" class="view-actions hidden">
+      <button id="btn-confirm-ticket" class="btn-primary btn-view-cta" type="button">Confirm ticket</button>
+      <button id="btn-choose-another" class="btn-white btn-view-cta" type="button">Choose another seat</button>
+    </div>
+
+    <!-- Bottom Hint & Attribution -->
+    <div id="hint-pill" class="hint-pill"></div>
+    <div class="attribution">
+      Stadium: Procedural Arena · Sky, textures &amp; trees: <a href="https://polyhaven.com" target="_blank" rel="noreferrer">Poly Haven (CC0)</a>
+    </div>
+
+    <!-- Confirm Ticket QR Modal -->
+    <div id="confirm-modal" class="confirm-modal hidden" role="dialog" aria-modal="true" aria-labelledby="cm-title">
+      <div class="confirm-card panel">
+        <div class="cm-badge">TICKET CONFIRMED</div>
+        <h2 id="cm-title" class="cm-title">AMS United vs Maas City FC</h2>
+        <div class="cm-sub">Matchday Arena · Sat 23 May · 20:00</div>
+        <div class="cm-qr-wrap">
+          <canvas id="qr-canvas" width="180" height="180"></canvas>
+        </div>
+        <div id="cm-code" class="cm-code"></div>
+        <div class="cm-grid">
+          <div><span>STAND</span><strong id="cm-stand"></strong></div>
+          <div><span>BLOCK</span><strong id="cm-block"></strong></div>
+          <div><span>ROW / SEAT</span><strong id="cm-row-seat"></strong></div>
+          <div><span>GATE · PRICE</span><strong id="cm-gate-price"></strong></div>
+        </div>
+        <button id="btn-cm-done" class="btn-primary cm-done-btn" type="button">Back to stadium</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
